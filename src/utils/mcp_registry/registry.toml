@@ -1,0 +1,155 @@
+# AI Math Proof — Tool Registry
+# 每个工具在此声明元数据，用于健康检查、依赖管理、版本验证
+
+[meta]
+schema_version = "1.0"
+project = "ai_math_proof"
+last_updated = "2026-03-11"
+
+# ============================================================
+# Core Layer — L1起始，不可替换
+# ============================================================
+
+[tools.lean4]
+layer = "core"
+type = "compiler"
+version_lock = "commit"
+version = "leanprover/lean4:v4.16.0"
+health_check = "checks/check_lean4.py"
+level_min = "L1"
+level_max = "L5"
+required = true
+
+[tools.mathlib4]
+layer = "core"
+type = "library"
+version_lock = "commit"
+version = "leanprover-community/mathlib4@v4.16.0"
+health_check = "checks/check_mathlib.py"
+level_min = "L1"
+level_max = "L5"
+required = true
+depends_on = ["lean4"]
+
+[tools.lean-lsp-mcp]
+layer = "core"
+type = "mcp_server"
+version_lock = "semver"
+version = ">=0.3.0"
+health_check = "checks/check_lean_lsp.py"
+level_min = "L1"
+level_max = "L5"
+required = true
+depends_on = ["lean4"]
+
+# ============================================================
+# Extension Layer — L2-L3引入，可降级
+# ============================================================
+
+[tools.leancipilot]
+layer = "extension"
+type = "lean_plugin"
+version_lock = "commit"
+version = "lean-dojo/LeanCopilot@main"
+health_check = "checks/check_leancipilot.py"
+level_min = "L2"
+level_max = "L5"
+required = false
+depends_on = ["lean4", "mathlib4"]
+fallback = "manual_tactic"
+
+[tools.reprover]
+layer = "extension"
+type = "proof_search"
+version_lock = "commit"
+version = "lean-dojo/ReProver@main"
+health_check = "checks/check_reprover.py"
+level_min = "L2"
+level_max = "L5"
+required = false
+depends_on = ["lean4", "mathlib4"]
+fallback = "manual_search"
+
+[tools.leanexplore]
+layer = "extension"
+type = "search"
+version_lock = "semver"
+version = ">=1.0.0"
+health_check = "checks/check_leanexplore.py"
+level_min = "L2"
+level_max = "L4"
+required = false
+fallback = "exact_search"
+
+[tools.sample]
+layer = "extension"
+type = "proof_strategy"
+version_lock = "commit"
+version = "TBD"
+health_check = "checks/check_sample.py"
+level_min = "L3"
+level_max = "L5"
+required = false
+fallback = "manual_strategy"
+
+[tools.formal2informal-mcp]
+layer = "extension"
+type = "mcp_server"
+version_lock = "commit"
+version = "local:src/mcp/formal2informal"
+health_check = "checks/check_f2i.py"
+level_min = "L2"
+level_max = "L5"
+required = false
+fallback = "manual_narrative"
+description = "Lean proof -> English paper narrative (NALAT-compliant)"
+
+[tools.undermind-mcp]
+layer = "extension"
+type = "mcp_server"
+version_lock = "api"
+version = "undermind-api-v1"
+health_check = "checks/check_undermind.py"
+level_min = "L2"
+level_max = "L5"
+required = false
+depends_on = []
+fallback = "manual_literature_search"
+description = "Deep literature search + logic consistency verification (FALSIFIER role)"
+
+# ============================================================
+# Experimental Layer — L4+引入，可移除
+# ============================================================
+
+[tools.deepseek-prover-v2]
+layer = "experimental"
+type = "llm_prover"
+version_lock = "api"
+version = "deepseek-prover-v2-latest"
+health_check = "checks/check_deepseek.py"
+level_min = "L4"
+level_max = "L5"
+required = false
+fallback = "cc_prover"
+
+[tools.proof-search-mcp]
+layer = "experimental"
+type = "mcp_server"
+version_lock = "commit"
+version = "local:src/mcp/proof_search"
+health_check = "checks/check_proof_search.py"
+level_min = "L4"
+level_max = "L5"
+required = false
+fallback = "manual_search"
+
+[tools.conjecture-gen-mcp]
+layer = "experimental"
+type = "mcp_server"
+version_lock = "commit"
+version = "local:src/mcp/conjecture_gen"
+health_check = "checks/check_conjecture_gen.py"
+level_min = "L5"
+level_max = "L5"
+required = false
+fallback = "manual_conjecture"
